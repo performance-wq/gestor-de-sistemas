@@ -16,7 +16,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Documento imprimible (PDF) del Contexto IA: sin cabecera.
   if (pathname?.startsWith("/imprimir-contexto")) return <>{children}</>;
 
-  if (pathname?.startsWith("/progreso")) return <>{children}</>;
+  // Vistas públicas de avance (enlace por proyecto y buscador): sin cabecera.
+  if (pathname?.startsWith("/progreso") || pathname?.startsWith("/consulta"))
+    return <>{children}</>;
 
   return (
     <>

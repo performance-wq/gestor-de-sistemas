@@ -42,7 +42,9 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/auth") ||
     path.startsWith("/onboarding") ||
     path.startsWith("/contexto/") ||
-    path.startsWith("/progreso");
+    path.startsWith("/progreso") ||
+    // /consulta: buscador público de avance (mentor / equipo de tráfico).
+    path.startsWith("/consulta");
 
   if (!user && !esPublica) {
     const url = request.nextUrl.clone();
