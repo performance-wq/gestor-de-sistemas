@@ -13,6 +13,7 @@ import { Toast } from "@/components/Toast";
 
 type EstadoUso =
   | "sin_definir"
+  | "en_entrega"
   | "muy_bien"
   | "activo"
   | "con_problemas"
@@ -78,6 +79,12 @@ const ESTADOS: {
     label: "Inactivo",
     clase: "bg-red-100 text-red-800 ring-red-300",
     punto: "bg-red-500",
+  },
+  {
+    valor: "en_entrega",
+    label: "En entrega",
+    clase: "bg-violet-100 text-violet-800 ring-violet-300",
+    punto: "bg-violet-500",
   },
   {
     valor: "sin_definir",
