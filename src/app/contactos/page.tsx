@@ -40,36 +40,48 @@ interface Ficha {
   casoExito: boolean;
 }
 
-const ESTADOS: { valor: EstadoUso; label: string; clase: string }[] = [
+// De mejor a peor: verde, azul, naranja oscuro, naranja, rojo.
+const ESTADOS: {
+  valor: EstadoUso;
+  label: string;
+  clase: string;
+  punto: string;
+}[] = [
   {
     valor: "muy_bien",
     label: "Lo usa muy bien",
-    clase: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+    clase: "bg-emerald-100 text-emerald-800 ring-emerald-300",
+    punto: "bg-emerald-500",
   },
   {
     valor: "activo",
     label: "Activo",
-    clase: "bg-sky-50 text-sky-700 ring-sky-200",
+    clase: "bg-blue-100 text-blue-800 ring-blue-300",
+    punto: "bg-blue-500",
   },
   {
     valor: "con_problemas",
     label: "Tiene problemas",
-    clase: "bg-amber-50 text-amber-700 ring-amber-200",
+    clase: "bg-orange-200 text-orange-900 ring-orange-400",
+    punto: "bg-orange-600",
   },
   {
     valor: "no_usa",
     label: "No usa LexBrain",
-    clase: "bg-rose-50 text-rose-700 ring-rose-200",
+    clase: "bg-orange-50 text-orange-700 ring-orange-200",
+    punto: "bg-orange-400",
   },
   {
     valor: "inactivo",
     label: "Inactivo",
-    clase: "bg-slate-200 text-slate-700 ring-slate-300",
+    clase: "bg-red-100 text-red-800 ring-red-300",
+    punto: "bg-red-500",
   },
   {
     valor: "sin_definir",
     label: "Sin definir",
     clase: "bg-slate-50 text-slate-500 ring-slate-200",
+    punto: "bg-slate-300",
   },
 ];
 
@@ -301,6 +313,10 @@ export default function LibretaContactos() {
             onClick={() => setFEstado(fEstado === e.valor ? "todos" : e.valor)}
             className={chip(fEstado === e.valor)}
           >
+            <span
+              className={`mr-1.5 inline-block h-2 w-2 rounded-full ${e.punto}`}
+              aria-hidden
+            />
             {e.label} · {conteo[e.valor] ?? 0}
           </button>
         ))}
@@ -537,12 +553,13 @@ function TarjetaEmpresa({
           {contactos.slice(0, 3).map((c) => (
             <span key={c.id} className="whitespace-nowrap">
               <span className="text-xs text-muted">{tipoLabel(c.tipo)}:</span>{" "}
-              <a
-                href={`tel:${c.telefono.replace(/[^\d+]/g, "")}`}
+              <button
+                onClick={() => copiar(c.telefono)}
+                title="Copiar número"
                 className="font-medium tabular-nums hover:text-accent hover:underline"
               >
                 {c.telefono}
-              </a>
+              </button>
             </span>
           ))}
           {contactos.length > 3 && (
@@ -565,7 +582,6 @@ function TarjetaEmpresa({
           ) : (
             <ul className="divide-y divide-border">
               {contactos.map((c) => {
-                const digitos = soloDigitos(c.telefono);
                 return (
                   <li
                     key={c.id}
@@ -576,7 +592,13 @@ function TarjetaEmpresa({
                     </span>
                     <div className="min-w-0 flex-1 basis-48">
                       <div className="text-sm font-medium tabular-nums">
-                        {c.telefono}
+                        <button
+                          onClick={() => copiar(c.telefono)}
+                          title="Copiar número"
+                          className="hover:text-accent hover:underline"
+                        >
+                          {c.telefono}
+                        </button>
                         {c.nombre ? (
                           <span className="font-normal text-muted">
                             {" "}
@@ -591,25 +613,9 @@ function TarjetaEmpresa({
                       )}
                     </div>
                     <div className="flex items-center gap-1 text-xs font-medium">
-                      <a
-                        href={`tel:${c.telefono.replace(/[^\d+]/g, "")}`}
-                        className="rounded-lg px-2 py-1 text-muted hover:bg-slate-100 hover:text-foreground"
-                      >
-                        Llamar
-                      </a>
-                      {digitos.length >= 8 && (
-                        <a
-                          href={`https://wa.me/${digitos}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded-lg px-2 py-1 text-muted hover:bg-emerald-50 hover:text-emerald-700"
-                        >
-                          WhatsApp
-                        </a>
-                      )}
                       <button
                         onClick={() => copiar(c.telefono)}
-                        className="rounded-lg px-2 py-1 text-muted hover:bg-slate-100 hover:text-foreground"
+                        className="rounded-lg bg-accent/10 px-2.5 py-1 text-accent hover:bg-accent/20"
                       >
                         Copiar
                       </button>
