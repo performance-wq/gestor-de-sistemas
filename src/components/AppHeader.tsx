@@ -7,7 +7,7 @@ import { UserMenu } from "./UserMenu";
 const NAV = [
   { href: "/dashboard", label: "Proyectos", match: ["/dashboard", "/proyecto"] },
   { href: "/servicios", label: "Servicios adicionales", match: ["/servicios"] },
-  { href: "/contactos", label: "Contactos", match: ["/contactos"] },
+  { href: "/contactos", label: "Directorio", match: ["/contactos"] },
 ];
 
 export function AppHeader() {
