@@ -38,6 +38,8 @@ interface Contacto {
 interface Ficha {
   estadoUso: EstadoUso;
   casoExito: boolean;
+  // Nota de la última revisión de la cuenta en LexBrain (solo lectura aquí).
+  nota: string | null;
 }
 
 // De mejor a peor: verde, azul, naranja oscuro, naranja, rojo.
@@ -128,7 +130,11 @@ function mensajeError(e: unknown, respaldo: string): string {
   return respaldo;
 }
 
-const FICHA_VACIA: Ficha = { estadoUso: "sin_definir", casoExito: false };
+const FICHA_VACIA: Ficha = {
+  estadoUso: "sin_definir",
+  casoExito: false,
+  nota: null,
+};
 
 export default function LibretaContactos() {
   const { proyectos, cargado } = useStore();
@@ -148,7 +154,7 @@ export default function LibretaContactos() {
     const [rf, rc] = await Promise.all([
       supabase
         .from("empresa_fichas")
-        .select("proyecto_id,estado_uso,caso_exito")
+        .select("proyecto_id,estado_uso,caso_exito,nota")
         .limit(5000),
       supabase
         .from("empresa_contactos")
@@ -158,7 +164,7 @@ export default function LibretaContactos() {
     ]);
     if (rf.error || rc.error) {
       setError(
-        "No se pudo cargar la libreta. Revisa tu conexión e inténtalo de nuevo.",
+        "No se pudo cargar el directorio. Revisa tu conexión e inténtalo de nuevo.",
       );
       setCargando(false);
       return;
@@ -169,6 +175,7 @@ export default function LibretaContactos() {
       f[r.proyecto_id] = {
         estadoUso: r.estado_uso as EstadoUso,
         casoExito: !!r.caso_exito,
+        nota: r.nota ?? null,
       };
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -278,10 +285,10 @@ export default function LibretaContactos() {
 
   return (
     <div>
-      <Breadcrumb items={[{ label: "Libreta de contactos" }]} />
+      <Breadcrumb items={[{ label: "Directorio" }]} />
       <div className="mt-4">
         <h1 className="text-2xl font-semibold tracking-tight">
-          Libreta de contactos
+          Directorio
         </h1>
         <p className="mt-1 max-w-xl text-sm text-muted">
           Los números de cada empresa, cómo está usando LexBrain y cuáles son
@@ -295,7 +302,7 @@ export default function LibretaContactos() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Buscar empresa, persona o número…"
-          aria-label="Buscar en la libreta"
+          aria-label="Buscar en el directorio"
           className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm shadow-sm outline-none focus:border-accent"
         />
       </div>
@@ -546,6 +553,13 @@ function TarjetaEmpresa({
           {abierto ? "▾" : "▸"}
         </button>
       </div>
+
+      {ficha.nota && (
+        <p className="border-t border-border px-4 py-2 text-xs text-muted sm:px-5">
+          <span className="font-medium text-foreground">Nota:</span>{" "}
+          {ficha.nota}
+        </p>
+      )}
 
       {/* Números a la vista sin abrir la tarjeta: es una libreta rápida. */}
       {!abierto && contactos.length > 0 && (
